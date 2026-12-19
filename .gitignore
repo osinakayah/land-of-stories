@@ -1,0 +1,20 @@
+# Python-generated files
+__pycache__/
+*.py[oc]
+build/
+dist/
+wheels/
+*.egg-info
+
+# Virtual environments
+.venv
+mlruns/
+mlflow.db
+checkpoints/
+# Data (regenerate processed/ with the preprocess step)
+raw/
+processed/
+
+# Editor / notebook state
+.idea/
+.ipynb_checkpoints/

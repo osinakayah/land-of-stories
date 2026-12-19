@@ -1,0 +1,27 @@
+[project]
+name = "land-of-stories"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+requires-python = ">=3.14"
+dependencies = [
+    "datasets>=5.2.0",
+    "mlflow>=3.18.1",
+    "pydantic>=2.14.4",
+    "pyyaml>=6.0.4",
+    "torch>=2.15.0",
+    "typer>=0.29.3",
+]
+
+[dependency-groups]
+dev = [
+    "jupyter>=1.1.1",
+    "pytest>=9.2.0",
+    "ruff>=0.17.7",
+]
+[build-system]
+requires = ["uv_build>=0.11.23,<0.12.0"]
+build-backend = "uv_build"
+
+[project.scripts]
+land-of-stories = "land_of_stories.main:main"

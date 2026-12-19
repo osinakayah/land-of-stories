@@ -1,0 +1,33 @@
+data:
+  raw_path: raw/plaintext-bible-kjv/
+  processed_dataset: processed/data/bible.txt
+  processed_train_dataset: processed/data/train_bible.txt
+  processed_val_dataset: processed/data/val_bible.txt
+  train_ratio: 0.8
+  sequence_length: 512
+  tokenizer_type: character
+  train_stride: 32   # window starts this many chars apart (1 = every position)
+  val_stride: 32     # non-overlapping windows for validation
+
+model:
+  embedding_dim: 512
+  num_layers: 4
+  max_sequence_length: 512
+  num_heads: 8
+  dropout: 0.4
+
+training:
+  epoch: 3
+  batch_size: 64
+  learning_rate: 0.001
+  checkpoint_dir: checkpoints
+  seed: 43
+  device: auto   # auto | cpu | cuda | mps
+  debug: false
+  checkpoint_every: 200
+  warmup_ratio: 0.02
+  min_lr: 0.0001
+
+
+
+
