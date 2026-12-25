@@ -24,10 +24,11 @@ training:
   seed: 43
   device: auto   # auto | cpu | cuda | mps
   debug: false
+  eval_every: 400
   checkpoint_every: 200
   warmup_ratio: 0.02
   min_lr: 0.0001
-  eval_every: 400
+
 
 
 
