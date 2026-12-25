@@ -6,8 +6,8 @@ data:
   train_ratio: 0.8
   sequence_length: 512
   tokenizer_type: character
-  train_stride: 32   # window starts this many chars apart (1 = every position)
-  val_stride: 32     # non-overlapping windows for validation
+  train_stride: 64
+  val_stride: 512
 
 model:
   embedding_dim: 512
@@ -27,6 +27,7 @@ training:
   checkpoint_every: 200
   warmup_ratio: 0.02
   min_lr: 0.0001
+  eval_every: 400
 
 
 

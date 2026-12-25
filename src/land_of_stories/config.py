@@ -36,6 +36,7 @@ class TrainingConfig(BaseModel):
     checkpoint_every: int = Field(default=1000, gt=0)
     warmup_ratio: float
     min_lr: float
+    eval_every: int = Field(default=400, gt=0)
 
 
 class Config(BaseModel):

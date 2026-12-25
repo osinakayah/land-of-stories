@@ -29,6 +29,8 @@ def train_one_epoch(
     on_save_checkpoint: Callable[[TrainingState], None],
     checkpoint_every: int,
     on_step: Callable[[StepMetrics], None] | None = None,
+    on_eval: Callable[[TrainingState], None] | None = None,
+    eval_every: int = 400
 ) -> float:
     model.train()
     total_loss = 0.0
@@ -54,6 +56,11 @@ def train_one_epoch(
         state.global_step += 1
         state.completed_batches_in_epoch += 1
         step_time = time.perf_counter() - start
+
+        if on_eval is not None and state.global_step % eval_every == 0:
+            on_eval(state)
+            model.train()
+
 
         if state.global_step % checkpoint_every == 0:
             on_save_checkpoint(state)

@@ -14,7 +14,7 @@ from land_of_stories.engine import (
 from land_of_stories.models.transformer import BibleGenerator
 from land_of_stories.proprocess import read_text_file
 from land_of_stories.reproducibility import seed_everything
-from land_of_stories.tracking import log_epoch, log_step_all, log_best_model, tracking_run
+from land_of_stories.tracking import log_epoch, log_step_all, log_best_model, tracking_run, log_val
 
 logger = logging.getLogger(__name__)
 
@@ -89,6 +89,25 @@ def perform_training(config: Config) -> None:
                 char_tokenizer
             )
 
+        def on_eval(state: TrainingState):
+            nonlocal best_val_loss
+            release_cached_memory(device)
+            val_loss = validate_one_epoch(model, val_loader, criterion, device)
+            release_cached_memory(device)
+            log_val(state.global_step, val_loss)
+            if val_loss < best_val_loss:
+                best_val_loss = val_loss
+                save_checkpoint(
+                    config.training.checkpoint_dir / "best.pt",
+                    model,
+                    optimizer,
+                    scheduler,
+                    state,
+                    config,
+                    char_tokenizer
+                )
+                log_best_model(config.training.checkpoint_dir / "best.pt", val_loss, state.global_step)
+
         save_checkpoint(
             config.training.checkpoint_dir / "first.pt",
             model,
@@ -112,6 +131,8 @@ def perform_training(config: Config) -> None:
                 on_save_checkpoint,
                 train_config.checkpoint_every,
                 log_step_all,
+                on_eval,
+                train_config.eval_every
             )
             release_cached_memory(device)
             val_loss = validate_one_epoch(model, val_loader, criterion, device)
@@ -131,7 +152,7 @@ def perform_training(config: Config) -> None:
                     config,
                     char_tokenizer
                 )
-                log_best_model(config.training.checkpoint_dir / "best.pt", val_loss, state.completed_epochs)
+                log_best_model(config.training.checkpoint_dir / "best.pt", val_loss, state.global_step)
             save_checkpoint(
                 config.training.checkpoint_dir / "latest.pt",
                 model,

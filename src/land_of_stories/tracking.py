@@ -10,6 +10,15 @@ from land_of_stories.engine import StepMetrics
 
 logger = logging.getLogger(__name__)
 
+def log_val(step: int, val_loss: float) -> None:
+    try:
+        mlflow.log_metric("val_loss", val_loss, step=step)
+    except mlflow.exceptions.MlflowException:
+        logger.warning(
+            "MLflow val logging failed at step %d",
+            step,
+            exc_info=True,
+        )
 
 def log_epoch(epoch, train_loss, val_loss):
     try:
@@ -53,12 +62,12 @@ def log_step_all(metrics: StepMetrics) -> None:
             exc_info=True,
         )
 
-def log_best_model(path: Path, val_loss: float, epoch: int) -> None:
+def log_best_model(path: Path, val_loss: float, step: int) -> None:
     try:
-        mlflow.log_metric("best_val_loss", val_loss, step=epoch)
+        mlflow.log_metric("best_val_loss", val_loss, step=step)
         mlflow.log_artifact(str(path), artifact_path="checkpoints")
     except (mlflow.exceptions.MlflowException, OSError):
-        logger.warning("MLflow best model logging failed at epoch %d", epoch, exc_info=True)
+        logger.warning("MLflow best model logging failed at step %d", step, exc_info=True)
 
 
 
