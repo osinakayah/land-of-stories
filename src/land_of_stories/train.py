@@ -108,16 +108,6 @@ def perform_training(config: Config) -> None:
                 )
                 log_best_model(config.training.checkpoint_dir / "best.pt", val_loss, state.global_step)
 
-        save_checkpoint(
-            config.training.checkpoint_dir / "first.pt",
-            model,
-            optimizer,
-            scheduler,
-            state,
-            config,
-            char_tokenizer
-        )
-
         epoch = train_config.epoch
         for _ in range(epoch):
             train_loss = train_one_epoch(
