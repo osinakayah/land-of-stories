@@ -30,7 +30,7 @@ def train_one_epoch(
     checkpoint_every: int,
     on_step: Callable[[StepMetrics], None] | None = None,
     on_eval: Callable[[TrainingState], None] | None = None,
-    eval_every: int = 400
+    eval_every: int = 400,
 ) -> float:
     model.train()
     total_loss = 0.0

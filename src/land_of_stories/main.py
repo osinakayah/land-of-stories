@@ -23,9 +23,9 @@ def preprocess(config_path: str):
 
 
 @app.command()
-def train(config_path: str):
+def train(config_path: str, resume: bool):
     config: Config = load_config(config_path)
-    perform_training(config)
+    perform_training(config, resume)
 
 
 @app.command()

@@ -8,6 +8,7 @@ import torch
 from torch import nn
 
 from land_of_stories.config import Config
+from land_of_stories.data import ResumableBatchSampler
 from land_of_stories.tokenizer.char_tokenizer import CharTokenizer
 from land_of_stories.models.transformer import BibleGenerator
 
@@ -17,7 +18,7 @@ class TrainingState:
     completed_epochs: int = 0
     global_step: int = 0
     completed_batches_in_epoch: int = 0
-    permutation: list[int] | None = None
+    best_val_loss: float = float("inf")
 
 
 def save_checkpoint(
@@ -41,9 +42,7 @@ def save_checkpoint(
         "numpy_rng": numpy.random.get_state(),
         "torch_rng": torch.get_rng_state(),
         "completed_batches_in_epoch": state.completed_batches_in_epoch,
-        "permutation": state.permutation.copy()
-        if state.permutation is not None
-        else None,
+        "best_val_loss": state.best_val_loss
     }
     path.parent.mkdir(parents=True, exist_ok=True)
     tmp = path.with_suffix(".tmp")
@@ -57,6 +56,7 @@ def load_checkpoint(
     optimizer: torch.optim.Optimizer,
     scheduler: torch.optim.lr_scheduler.LRScheduler,
     state: TrainingState,
+    resumable_sampler: ResumableBatchSampler
 ) -> None:
 
     if not path.exists():
@@ -71,11 +71,17 @@ def load_checkpoint(
     state.completed_epochs = checkpoint_dict["completed_epochs"]
     state.global_step = checkpoint_dict["global_step"]
     state.completed_batches_in_epoch = checkpoint_dict["completed_batches_in_epoch"]
-    state.permutation = checkpoint_dict["permutation"]
+    state.best_val_loss = checkpoint_dict["best_val_loss"]
 
     random.setstate(checkpoint_dict["python_rng"])
     numpy.random.set_state(checkpoint_dict["numpy_rng"])
     torch.set_rng_state(checkpoint_dict["torch_rng"])
+
+    resumable_sampler.load_state_dict({
+        "epoch": state.completed_epochs,
+        "completed_batches": state.completed_batches_in_epoch,
+        "seed": checkpoint_dict["config"]["training"]["seed"],
+    })
 
 
 def load_model_for_inference(path: Path, device: torch.device) -> tuple[nn.Module, list[str]]:

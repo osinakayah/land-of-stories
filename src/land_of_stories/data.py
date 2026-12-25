@@ -1,7 +1,7 @@
-from collections.abc import Generator
-from typing import Any
+from typing import Any, Generator, Dict
 
 import torch
+from torch import Tensor
 from torch.utils.data import DataLoader, Dataset, Sampler, Subset, random_split
 
 
@@ -29,18 +29,16 @@ def split_dataset(
 
 
 def build_dataloaders(
-    train_dataset: Dataset, val_dataset: Dataset, batch_size: int, seed: int
+    train_dataset: Dataset, val_dataset: Dataset, train_sampler: Sampler, val_sampler: Sampler
 ) -> tuple[DataLoader[Any], DataLoader[Any]]:
-    train_generator = torch.Generator().manual_seed(seed)
     train_dataloader = DataLoader(
         train_dataset,
-        batch_size=batch_size,
-        shuffle=True,
+        sampler=train_sampler,
         num_workers=0,
-        generator=train_generator,
+        batch_size=None,
     )
     val_dataloader = DataLoader(
-        val_dataset, batch_size=batch_size, shuffle=False, num_workers=0
+        val_dataset, sampler=val_sampler, num_workers=0, shuffle=False, batch_size=None,
     )
     return train_dataloader, val_dataloader
 
@@ -71,22 +69,41 @@ class CharDataset(Dataset):
         return (len(self.token_ids) - self.seq_len - 1) // self.stride + 1
 
     def __getitem__(self, index):
+
         start = index * self.stride
-        x = self.token_ids[start : start + self.seq_len]
-        y = self.token_ids[start + 1 : start + 1 + self.seq_len]
+        start = start.unsqueeze(1)
+        start = start + torch.arange(self.seq_len)
+        x = self.token_ids[start]
+        y = self.token_ids[start + 1]
         return x.long(), y.long()
 
 
-class ResumableBatchSampler(Sampler[list[int]]):
+class ResumableBatchSampler(Sampler[Tensor]):
     def __init__(
-        self, permutation: list[int], batch_size: int, completed_batches: int = 0
+        self, dataset: Dataset, batch_size: int, seed: int = 0
     ) -> None:
-        self.permutation = permutation
+        self.dataset = dataset
         self.batch_size = batch_size
-        self.completed_batches = completed_batches
+        self.seed = seed
 
-    def __iter__(self) -> Generator[list[int], None, None]:
+        self.epoch = 0
+        self.completed_batches = 0
+
+    def __iter__(self) -> Generator[Tensor, None, None]:
+        generator = torch.Generator().manual_seed(self.seed + self.epoch)
+        permutation = torch.randperm(len(self.dataset), generator=generator)
+
         starting_position = self.completed_batches * self.batch_size
 
-        for start in range(starting_position, len(self.permutation), self.batch_size):
-            yield self.permutation[start : start + self.batch_size]
+        for start in range(starting_position, len(permutation), self.batch_size):
+            yield permutation[start : start + self.batch_size]
+
+    def load_state_dict(self, state_dict: Dict[str, Any]) -> None:
+        self.epoch = state_dict["epoch"]
+        self.completed_batches = state_dict["completed_batches"]
+        self.seed = state_dict["seed"]
+
+    def next_epoch(self) -> None:
+        self.epoch += 1
+        self.completed_batches = 0
+
