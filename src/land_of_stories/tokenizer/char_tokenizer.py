@@ -11,7 +11,7 @@ class CharTokenizer:
         self.unk_id = self.stoi[self.UNK_TOKEN]
 
     def encode(self, text: str) -> torch.Tensor:
-        return torch.tensor([self.stoi.get(c, self.unk_id) for c in text])
+        return torch.tensor([self.stoi.get(c, self.unk_id) for c in text], dtype=torch.long)
 
     def decode(self, token_ids: list[int]) -> str:
         n = len(self.itos)
