@@ -12,8 +12,7 @@ def load_for_inference(path: Path, device: torch.device):
     cfg = ckpt["config"]["model"]
     tokenizer = CharTokenizer.from_vocab(ckpt["vocab"])
     state = ckpt["model"]
-    # Training sizes the positional table from data.sequence_length, not model.max_sequence_length.
-    context_len = state["transformer.input_embedding.position_embedding.embedding.weight"].shape[0]
+    context_len =  ckpt["config"]["model"]["max_sequence_length"]
     model = BibleGenerator(
         cfg["num_layers"], cfg["embedding_dim"], tokenizer.vocab_size, context_len, cfg["num_heads"], cfg.get("dropout", 0.0)
     )

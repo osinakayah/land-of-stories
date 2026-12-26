@@ -10,7 +10,6 @@ from torch import nn
 from land_of_stories.config import Config
 from land_of_stories.data import ResumableBatchSampler
 from land_of_stories.tokenizer.char_tokenizer import CharTokenizer
-from land_of_stories.models.transformer import BibleGenerator
 
 
 @dataclass()
@@ -82,12 +81,3 @@ def load_checkpoint(
         "completed_batches": state.completed_batches_in_epoch,
         "seed": checkpoint_dict["config"]["training"]["seed"],
     })
-
-
-def load_model_for_inference(path: Path, device: torch.device) -> tuple[nn.Module, list[str]]:
-    checkpoint_dict = torch.load(path, map_location="cpu", weights_only=False)
-    model_cfg = checkpoint_dict["config"]["model"]
-    vocab = checkpoint_dict["vocab"]
-    model = BibleGenerator(model_cfg["num_layers"], model_cfg["embedding_dim"], len(vocab), model_cfg["max_sequence_length"], model_cfg["num_heads"])
-    model.load_state_dict(checkpoint_dict["model"])
-    return model.to(device), vocab

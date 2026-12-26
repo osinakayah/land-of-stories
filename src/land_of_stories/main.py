@@ -31,10 +31,10 @@ def train(config_path: str, resume: bool):
 @app.command()
 def run_inference(
     checkpoint: Path = Path("checkpoints/best.pt"),
-    prompt: str = "In the beginning",
-    max_new_tokens: int = 300,
-    temperature: float = 0.8,
-    top_k: int | None = 20,
+    prompt: str = "Moses",
+    max_new_tokens: int = 1000,
+    temperature: float = 0.7,
+    top_k: int | None = 10,
     seed: int = 0,
     device: str = "auto",
 ):
