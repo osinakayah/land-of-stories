@@ -18,7 +18,8 @@ single 16 GB Mac.
   residual branches.
 - **Output head:** `Linear(D, 4D) → GELU → Linear(4D, vocab)`.
 - **Training:** Adam, linear warmup then cosine decay to `min_lr` (stepped every
-  batch), and cross-entropy loss. Grad norm is logged but not clipped.
+  batch), cross-entropy loss, and gradient clipping by total norm. The logged
+  grad norm is the value before clipping.
 
 The default config is 4 layers, 512 dims, 8 heads, 512-character context and
 dropout 0.4.
@@ -148,6 +149,7 @@ The main settings:
 | `training.min_lr` | Final learning rate at the end of the cosine decay |
 | `training.eval_every` | Steps between validations |
 | `training.checkpoint_every` | Steps between `latest.pt` saves |
+| `training.grad_clip` | Max total gradient norm; larger gradients are scaled down to it |
 
 ## Results so far
 

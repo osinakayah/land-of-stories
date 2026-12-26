@@ -31,6 +31,7 @@ def train_one_epoch(
     on_step: Callable[[StepMetrics], None] | None = None,
     on_eval: Callable[[TrainingState], None] | None = None,
     eval_every: int = 400,
+    grad_clip: float = 1.0,
 ) -> float:
     model.train()
     total_loss = 0.0
@@ -47,8 +48,7 @@ def train_one_epoch(
         loss = criterion(output.reshape(-1, vocab_size), y.reshape(-1))
         loss.backward()
 
-        gradients = [p.grad for p in model.parameters() if p.grad is not None]
-        grad_norm = nn.utils.get_total_norm(gradients)
+        grad_norm = nn.utils.clip_grad_norm_(model.parameters(), max_norm=grad_clip)
         grad_norm_value = grad_norm.item()
 
         optimizer.step()

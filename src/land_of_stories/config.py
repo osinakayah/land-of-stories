@@ -37,6 +37,7 @@ class TrainingConfig(BaseModel):
     warmup_ratio: float
     min_lr: float
     eval_every: int = Field(default=400, gt=0)
+    grad_clip: float = Field(default=1.0, gt=0)
 
 
 class Config(BaseModel):

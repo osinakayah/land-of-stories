@@ -138,6 +138,7 @@ def perform_training(config: Config, resume: bool) -> None:
                 log_step_all,
                 on_eval,
                 train_config.eval_every,
+                train_config.grad_clip,
             )
             release_cached_memory(device)
             val_loss = validate_one_epoch(model, val_loader, criterion, device)
