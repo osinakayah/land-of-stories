@@ -15,7 +15,8 @@ class SinusoidalPositionalEncoding(nn.Module):
         pe = torch.zeros(max_len, embedding_dim)
         pe[:, 0::2] = torch.sin(angles)
         pe[:, 1::2] = torch.cos(angles)
-        self.register_buffer('pe', pe)
+        self.register_buffer("pe", pe)
+
     def forward(self, x: torch.Tensor) -> torch.Tensor:
         seq_length = x.size(1)
         return x + self.pe[:seq_length]

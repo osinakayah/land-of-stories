@@ -26,7 +26,7 @@ def test_attention_ignores_future_positions(t):
     attention = make_attention()
     x = torch.randn(B, S, D)
     x2 = x.clone()
-    x2[:, t + 1:] = torch.randn(B, S - t - 1, D)
+    x2[:, t + 1 :] = torch.randn(B, S - t - 1, D)
 
     with torch.no_grad():
         out, out2 = attention(x), attention(x2)
@@ -53,7 +53,7 @@ def test_model_ignores_future_tokens(t):
     model = make_model()
     tokens = torch.randint(0, VOCAB, (B, S))
     tokens2 = tokens.clone()
-    tokens2[:, t + 1:] = (tokens[:, t + 1:] + 1) % VOCAB
+    tokens2[:, t + 1 :] = (tokens[:, t + 1 :] + 1) % VOCAB
 
     with torch.no_grad():
         logits, logits2 = model(tokens), model(tokens2)

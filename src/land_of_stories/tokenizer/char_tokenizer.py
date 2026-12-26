@@ -21,12 +21,13 @@ class CharTokenizer:
         return "".join(self.itos[i] for i in token_ids)
 
     @classmethod
-    def from_vocab(cls, itos: list[str]) -> "CharTokenizer":
+    def from_vocab(cls, itos: list[str]) -> CharTokenizer:
         tok = cls.__new__(cls)
         tok.itos = list(itos)
         tok.stoi = {c: i for i, c in enumerate(tok.itos)}
         tok.unk_id = tok.stoi[cls.UNK_TOKEN]
         return tok
+
     @property
     def vocab_size(self) -> int:
         return len(self.stoi)

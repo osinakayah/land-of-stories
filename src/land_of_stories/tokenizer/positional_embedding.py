@@ -9,5 +9,5 @@ class PositionalEmbedding(nn.Module):
 
     def forward(self, x: torch.Tensor) -> torch.Tensor:
         positions = torch.arange(x.shape[1], device=x.device)
-        position = self.embedding(positions) # sequence_length, embedding_dim
+        position = self.embedding(positions)  # sequence_length, embedding_dim
         return x + position

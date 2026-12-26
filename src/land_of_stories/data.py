@@ -1,13 +1,12 @@
-from typing import Any, Generator, Dict
+from collections.abc import Generator
+from typing import Any
 
 import torch
 from torch import Tensor
 from torch.utils.data import DataLoader, Dataset, Sampler, Subset, random_split
 
 
-def split_dataset(
-    dataset: Dataset, train_fraction: float, seed: int
-) -> tuple[Subset[Any], Subset[Any]]:
+def split_dataset(dataset: Dataset, train_fraction: float, seed: int) -> tuple[Subset[Any], Subset[Any]]:
     """
 
     :param dataset: The whole dataset
@@ -20,9 +19,7 @@ def split_dataset(
         raise ValueError("train_fraction must be between 0 and 1")
     generator = torch.Generator().manual_seed(seed)
     val_fraction = 1 - train_fraction
-    train_subset, val_subset = random_split(
-        dataset, [train_fraction, val_fraction], generator=generator
-    )
+    train_subset, val_subset = random_split(dataset, [train_fraction, val_fraction], generator=generator)
     if len(train_subset) == 0 or len(val_subset) == 0:
         raise ValueError("Split produces an empty subset")
     return train_subset, val_subset
@@ -40,7 +37,11 @@ def build_dataloaders(
         generator=generator,
     )
     val_dataloader = DataLoader(
-        val_dataset, sampler=val_sampler, num_workers=0, shuffle=False, batch_size=None,
+        val_dataset,
+        sampler=val_sampler,
+        num_workers=0,
+        shuffle=False,
+        batch_size=None,
         generator=generator,
     )
     return train_dataloader, val_dataloader
@@ -60,9 +61,7 @@ class CharDataset(Dataset):
         if stride <= 0:
             raise ValueError("stride must be positive")
         if len(token_ids) <= seq_len:
-            raise ValueError(
-                f"Need more than seq_len={seq_len} tokens, got {len(token_ids)}"
-            )
+            raise ValueError(f"Need more than seq_len={seq_len} tokens, got {len(token_ids)}")
         self.token_ids = token_ids
         self.seq_len = seq_len
         self.stride = stride
@@ -82,9 +81,7 @@ class CharDataset(Dataset):
 
 
 class ResumableBatchSampler(Sampler[Tensor]):
-    def __init__(
-        self, dataset: Dataset, batch_size: int, seed: int = 0
-    ) -> None:
+    def __init__(self, dataset: Dataset, batch_size: int, seed: int = 0) -> None:
         self.dataset = dataset
         self.batch_size = batch_size
         self.seed = seed
@@ -92,7 +89,7 @@ class ResumableBatchSampler(Sampler[Tensor]):
         self.epoch = 0
         self.completed_batches = 0
 
-    def __iter__(self) -> Generator[Tensor, None, None]:
+    def __iter__(self) -> Generator[Tensor]:
         generator = torch.Generator().manual_seed(self.seed + self.epoch)
         permutation = torch.randperm(len(self.dataset), generator=generator)
 
@@ -101,7 +98,7 @@ class ResumableBatchSampler(Sampler[Tensor]):
         for start in range(starting_position, len(permutation), self.batch_size):
             yield permutation[start : start + self.batch_size]
 
-    def load_state_dict(self, state_dict: Dict[str, Any]) -> None:
+    def load_state_dict(self, state_dict: dict[str, Any]) -> None:
         self.epoch = state_dict["epoch"]
         self.completed_batches = state_dict["completed_batches"]
         self.seed = state_dict["seed"]
@@ -109,4 +106,3 @@ class ResumableBatchSampler(Sampler[Tensor]):
     def next_epoch(self) -> None:
         self.epoch += 1
         self.completed_batches = 0
-

@@ -22,38 +22,40 @@ def make_config(tmp_path, checkpoint_dir, checkpoint_every):
     train_text, val_text = TEXT * 3, TEXT
     for name, text in [("all", train_text + val_text), ("train", train_text), ("val", val_text)]:
         (tmp_path / f"{name}.txt").write_text(text)
-    return Config.model_validate({
-        "data": {
-            "raw_path": str(tmp_path),
-            "processed_dataset": str(tmp_path / "all.txt"),
-            "processed_train_dataset": str(tmp_path / "train.txt"),
-            "processed_val_dataset": str(tmp_path / "val.txt"),
-            "train_ratio": 0.8,
-            "sequence_length": SEQ_LEN,
-            "tokenizer_type": "character",
-            "train_stride": STRIDE,
-            "val_stride": STRIDE,
-        },
-        "model": {
-            "embedding_dim": 32,
-            "num_layers": 2,
-            "max_sequence_length": SEQ_LEN,
-            "num_heads": 4,
-            "dropout": DROPOUT,
-        },
-        "training": {
-            "epoch": EPOCHS,
-            "batch_size": BATCH,
-            "learning_rate": 0.001,
-            "checkpoint_dir": str(checkpoint_dir),
-            "seed": 0,
-            "device": "cpu",
-            "eval_every": 2,
-            "checkpoint_every": checkpoint_every,
-            "warmup_ratio": 0.2,
-            "min_lr": 0.0001,
-        },
-    })
+    return Config.model_validate(
+        {
+            "data": {
+                "raw_path": str(tmp_path),
+                "processed_dataset": str(tmp_path / "all.txt"),
+                "processed_train_dataset": str(tmp_path / "train.txt"),
+                "processed_val_dataset": str(tmp_path / "val.txt"),
+                "train_ratio": 0.8,
+                "sequence_length": SEQ_LEN,
+                "tokenizer_type": "character",
+                "train_stride": STRIDE,
+                "val_stride": STRIDE,
+            },
+            "model": {
+                "embedding_dim": 32,
+                "num_layers": 2,
+                "max_sequence_length": SEQ_LEN,
+                "num_heads": 4,
+                "dropout": DROPOUT,
+            },
+            "training": {
+                "epoch": EPOCHS,
+                "batch_size": BATCH,
+                "learning_rate": 0.001,
+                "checkpoint_dir": str(checkpoint_dir),
+                "seed": 0,
+                "device": "cpu",
+                "eval_every": 2,
+                "checkpoint_every": checkpoint_every,
+                "warmup_ratio": 0.2,
+                "min_lr": 0.0001,
+            },
+        }
+    )
 
 
 def steps_per_epoch() -> int:

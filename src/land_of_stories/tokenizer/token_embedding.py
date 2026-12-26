@@ -6,5 +6,6 @@ class TokenEmbedding(nn.Module):
     def __init__(self, vocab_size: int, embedding_dim: int):
         super().__init__()
         self.embedding = nn.Embedding(vocab_size, embedding_dim)
+
     def forward(self, x: torch.Tensor) -> torch.Tensor:
         return self.embedding(x)

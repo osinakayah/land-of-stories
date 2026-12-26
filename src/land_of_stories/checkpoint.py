@@ -41,7 +41,7 @@ def save_checkpoint(
         "numpy_rng": numpy.random.get_state(),
         "torch_rng": torch.get_rng_state(),
         "completed_batches_in_epoch": state.completed_batches_in_epoch,
-        "best_val_loss": state.best_val_loss
+        "best_val_loss": state.best_val_loss,
     }
     path.parent.mkdir(parents=True, exist_ok=True)
     tmp = path.with_suffix(".tmp")
@@ -55,7 +55,7 @@ def load_checkpoint(
     optimizer: torch.optim.Optimizer,
     scheduler: torch.optim.lr_scheduler.LRScheduler,
     state: TrainingState,
-    resumable_sampler: ResumableBatchSampler
+    resumable_sampler: ResumableBatchSampler,
 ) -> None:
 
     if not path.exists():
@@ -76,8 +76,10 @@ def load_checkpoint(
     numpy.random.set_state(checkpoint_dict["numpy_rng"])
     torch.set_rng_state(checkpoint_dict["torch_rng"])
 
-    resumable_sampler.load_state_dict({
-        "epoch": state.completed_epochs,
-        "completed_batches": state.completed_batches_in_epoch,
-        "seed": checkpoint_dict["config"]["training"]["seed"],
-    })
+    resumable_sampler.load_state_dict(
+        {
+            "epoch": state.completed_epochs,
+            "completed_batches": state.completed_batches_in_epoch,
+            "seed": checkpoint_dict["config"]["training"]["seed"],
+        }
+    )

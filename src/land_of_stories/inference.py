@@ -12,9 +12,14 @@ def load_for_inference(path: Path, device: torch.device):
     cfg = ckpt["config"]["model"]
     tokenizer = CharTokenizer.from_vocab(ckpt["vocab"])
     state = ckpt["model"]
-    context_len =  ckpt["config"]["model"]["max_sequence_length"]
+    context_len = ckpt["config"]["model"]["max_sequence_length"]
     model = BibleGenerator(
-        cfg["num_layers"], cfg["embedding_dim"], tokenizer.vocab_size, context_len, cfg["num_heads"], cfg.get("dropout", 0.0)
+        cfg["num_layers"],
+        cfg["embedding_dim"],
+        tokenizer.vocab_size,
+        context_len,
+        cfg["num_heads"],
+        cfg.get("dropout", 0.0),
     )
     model.load_state_dict(state)
     model.to(device).eval()

@@ -39,12 +39,11 @@ def train_one_epoch(
     for x, y in train_loader:
         x, y = x.to(device), y.to(device)
 
-
         start = time.perf_counter()
         optimizer.zero_grad()
         output = model(x)
 
-        b, seq, vocab_size = output.shape
+        vocab_size = output.size(-1)
         loss = criterion(output.reshape(-1, vocab_size), y.reshape(-1))
         loss.backward()
 
@@ -60,7 +59,6 @@ def train_one_epoch(
         if on_eval is not None and state.global_step % eval_every == 0:
             on_eval(state)
             model.train()
-
 
         if state.global_step % checkpoint_every == 0:
             on_save_checkpoint(state)
@@ -95,7 +93,7 @@ def validate_one_epoch(
         for x, y in val_loader:
             x, y = x.to(device), y.to(device)
             output = model(x)
-            b, seq, vocab_size = output.shape
+            vocab_size = output.size(-1)
             loss = criterion(output.reshape(-1, vocab_size), y.reshape(-1))
             total_loss += loss.item() * x.size(0)
             counts += x.size(0)

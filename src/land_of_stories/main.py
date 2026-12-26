@@ -4,16 +4,15 @@ from pathlib import Path
 import typer
 
 from land_of_stories.config import Config, load_config
+from land_of_stories.inference import start_inference
 from land_of_stories.proprocess import start_preprocess
 from land_of_stories.train import perform_training
-from land_of_stories.inference import start_inference
 
 logging.basicConfig(
     level=logging.INFO,
     format="%(asctime)s | %(levelname)s | %(message)s",
 )
 app = typer.Typer()
-
 
 
 @app.command()
