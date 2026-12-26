@@ -54,6 +54,17 @@ Requires Python 3.14 and [uv](https://docs.astral.sh/uv/).
 uv sync
 ```
 
+## Development
+
+```bash
+uv run pre-commit install   # ruff lint/format and file checks on each commit
+uv run pytest               # correctness tests, CPU only, a few seconds
+```
+
+CI (GitHub Actions) runs `ruff check`, `ruff format --check` and `pytest` on every
+push to `main` and on pull requests. On Linux, torch comes from the CPU-only wheel
+index, so CI doesn't download CUDA.
+
 ## Data
 
 The model uses the plaintext KJV Bible split into one file per book (the
@@ -175,4 +186,3 @@ What was learned:
   Without it, val loss went from 1.28 to 3.64 over three epochs.
 - Sinusoidal positions learn faster early but end up about the same as learned
   positions.
-

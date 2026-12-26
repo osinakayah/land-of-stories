@@ -16,6 +16,7 @@ dependencies = [
 [dependency-groups]
 dev = [
     "jupyter>=1.1.1",
+    "pre-commit>=4.7.0",
     "pytest>=9.2.0",
     "ruff>=0.17.7",
 ]
@@ -25,3 +26,16 @@ build-backend = "uv_build"
 
 [project.scripts]
 land-of-stories = "land_of_stories.main:main"
+
+[tool.ruff]
+line-length = 120
+extend-exclude = ["notebooks"]
+
+# Linux (CI, Docker) has no GPU here, so take CPU-only torch instead of the multi-GB CUDA build.
+[tool.uv.sources]
+torch = [{ index = "pytorch-cpu", marker = "sys_platform == 'linux'" }]
+
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true
