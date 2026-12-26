@@ -29,16 +29,19 @@ def split_dataset(
 
 
 def build_dataloaders(
-    train_dataset: Dataset, val_dataset: Dataset, train_sampler: Sampler, val_sampler: Sampler
+    train_dataset: Dataset, val_dataset: Dataset, train_sampler: Sampler, val_sampler: Sampler, seed: int
 ) -> tuple[DataLoader[Any], DataLoader[Any]]:
+    generator = torch.Generator().manual_seed(seed)
     train_dataloader = DataLoader(
         train_dataset,
         sampler=train_sampler,
         num_workers=0,
         batch_size=None,
+        generator=generator,
     )
     val_dataloader = DataLoader(
         val_dataset, sampler=val_sampler, num_workers=0, shuffle=False, batch_size=None,
+        generator=generator,
     )
     return train_dataloader, val_dataloader
 

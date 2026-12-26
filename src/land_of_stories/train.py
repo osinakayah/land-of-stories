@@ -51,7 +51,7 @@ def perform_training(config: Config, resume: bool) -> None:
         train_sampler = ResumableBatchSampler(train_dataset, config.training.batch_size, train_config.seed)
         val_sampler = ResumableBatchSampler(val_dataset, config.training.batch_size, train_config.seed)
         train_loader, val_loader = build_dataloaders(
-            train_dataset, val_dataset, train_sampler, val_sampler
+            train_dataset, val_dataset, train_sampler, val_sampler, train_config.seed
         )
 
         device = resolve_device(train_config.device)
